@@ -13,7 +13,7 @@ steps:
       - "-c"
       - |
         pip install --quiet ruff
-        ruff check . --config ruff.toml || echo "⚠ lint warnings found（非ブロッキング）"
+        ruff check . --config ruff.toml --select E9,F63,F7,F82
     waitFor: ["-"]
 
   # ─── Step 2: Test + Coverage ───
@@ -23,6 +23,7 @@ steps:
     env:
       - "FLASK_ENV=development"
       - "FIRESTORE_EMULATOR_HOST="
+      - "RUN_FIRESTORE_INTEGRATION_TESTS=0"
     args:
       - "-c"
       - |
@@ -32,8 +33,7 @@ steps:
           --ignore=src/conftest.py \
           --cov=src \
           --cov-fail-under=${_MIN_COVERAGE} \
-          --tb=short -q \
-          || echo "⚠ テスト未通過（非ブロッキング）"
+          --tb=short -q
     waitFor: ["-"]
 
   # ─── Step 3: Security scan ───
@@ -45,10 +45,12 @@ steps:
       - |
         pip install --quiet pip-audit
         pip install --quiet -r requirements.txt
-        pip-audit --strict --desc || echo "⚠ pip-audit found issues（非ブロッキング）"
+        pip-audit --strict --desc -r requirements.txt
     waitFor: ["-"]
 
   # ─── Step 4: Docker build ───
+  # lint / test / security-scan がすべて成功しないと build 以降（push/deploy）へ進まない。
+  # これによりデプロイを検査でゲートする（失敗時はデプロイしない）。
   - id: "build"
     name: "gcr.io/cloud-builders/docker"
     args:
@@ -58,7 +60,7 @@ steps:
       - "-t"
       - "${_REGISTRY}/app:latest"
       - "."
-    waitFor: ["-"]
+    waitFor: ["lint", "test", "security-scan"]
 
   # ─── Step 5: Docker push ───
   - id: "push"
@@ -80,6 +82,7 @@ steps:
       - "--region=${_REGION}"
       - "--platform=managed"
       - "--allow-unauthenticated"
+      - "--update-secrets=BRAVE_SEARCH_API_KEY=BRAVE_SEARCH_API_KEY:1"
     waitFor: ["push"]
 
   # ─── Step 7: Smoke test ───
