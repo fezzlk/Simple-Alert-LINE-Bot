@@ -87,7 +87,6 @@ steps:
       - "--min-instances=0"
       - "--max-instances=10"
       - "--timeout=300"
-      - "--service-account=simple-alert-line-bot@simple-alert-line-bot.iam.gserviceaccount.com"
       - "--allow-unauthenticated"
       - "--update-secrets=BRAVE_SEARCH_API_KEY=BRAVE_SEARCH_API_KEY:1"
     waitFor: ["push"]
