@@ -3,6 +3,8 @@
 
 Output: scripts/assets/rich_menu_default.png (2500x1686)
 Layout: 3 columns x 2 rows
+
+Pillow は requirements.txt に含まれない。実行前に AGENTS.md の画像処理の注意を読むこと。
 """
 
 import math

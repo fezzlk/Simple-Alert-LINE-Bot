@@ -1,3 +1,4 @@
+# 停止中の機能。Pillow は requirements.txt から外してある（再開の条件は AGENTS.md を参照）。
 import os
 from datetime import date, timedelta
 from io import BytesIO

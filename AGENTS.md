@@ -27,3 +27,9 @@
 
 - Use the repository `venv` for running tests and installing dependencies.
 - Use the Firestore Emulator for local integration tests.
+
+## 画像処理（Pillow）
+
+- 週次の習慣カレンダー画像の配信は停止中。Pillow 13.0.0 の脆弱性 CVE-2026-137940 に修正版がなく、デプロイ前の脆弱性検査が通らないため、依存から外した（2026-12-24）。
+- この機能の再開や、画像を生成・加工する類似機能を作るときは、CVE-2026-137940 が修正された版の Pillow か、代替ツールを使う。13.0.0 は使わない。脆弱性検査の除外指定で通さない。
+- 再開するときは、`src/routes/api.py` の配信エンドポイントと画像エンドポイントを git の履歴から戻し、`requirements.txt` に依存を足す。描画コードは `src/services/HabitCalendarImageService.py` に残してある。
