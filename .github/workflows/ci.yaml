@@ -11,15 +11,15 @@ jobs:
 
     steps:
       # 対象のブランチにチェックアウト
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
       # Python の準備
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       # 依存パッケージのキャッシュ管理
       - name: Cache pip
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           # 対応する要件ファイルにキャッシュヒットがあるかどうかを確認する
@@ -49,15 +49,15 @@ jobs:
 
     steps:
       # 対象のブランチにチェックアウト
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
       # Python の準備
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
       # 依存パッケージのキャッシュ管理
       - name: Cache pip
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           # 対応する要件ファイルにキャッシュヒットがあるかどうかを確認する
