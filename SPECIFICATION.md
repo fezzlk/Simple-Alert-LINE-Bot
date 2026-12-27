@@ -211,7 +211,7 @@
   - `LINE_LOGIN_CHANNEL_SECRET`
 - OpenAI
   - `OPENAI_API_KEY`
-  - `OPENAI_MODEL`（default: `gpt-4o-mini`）
+  - `OPENAI_MODEL`（default: `gpt-6-luna`）
 - Firestore
   - `FIRESTORE_PROJECT_ID`
   - `FIRESTORE_EMULATOR_HOST`（ローカル時）

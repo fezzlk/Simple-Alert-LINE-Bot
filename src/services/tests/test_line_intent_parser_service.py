@@ -122,6 +122,38 @@ class TestFunctionCallingSuccess:
     def teardown_method(self):
         config.OPENAI_API_KEY = self._original
 
+    def test_fc_request_payload_matches_model_constraints(self):
+        resp = _make_tool_response("register_stock", {
+            "item_name": "牛乳", "expiry_date": None, "notify_days_before": None
+        })
+        with _mock_api(resp) as mock_urlopen:
+            self.svc.parse("牛乳買った")
+        payload = json.loads(mock_urlopen.call_args.args[0].data)
+        assert payload["model"] == config.OPENAI_MODEL
+        assert payload["reasoning_effort"] == "none"
+        assert payload["tools"]
+        assert "temperature" not in payload
+
+    @pytest.mark.parametrize("tool_name,arguments", [
+        ("delete_stock", {"item_name": "あれ", "expiry_date": None, "exclude_expiry_date": None}),
+        ("delete_habit_task", {"task_name": " それ "}),
+        ("update_stock_expiry", {"item_name": "これ", "expiry_date": "2026-03-20"}),
+    ])
+    def test_fc_demonstrative_target_is_rejected(self, tool_name, arguments):
+        with _mock_api(_make_tool_response(tool_name, arguments)):
+            result = self.svc.parse("対象が曖昧なメッセージ")
+        assert result["intent"] == "none"
+        assert result["item_name"] is None
+
+    def test_fc_name_containing_demonstrative_is_kept(self):
+        resp = _make_tool_response("delete_stock", {
+            "item_name": "あれこれメモ", "expiry_date": None, "exclude_expiry_date": None
+        })
+        with _mock_api(resp):
+            result = self.svc.parse("あれこれメモを削除")
+        assert result["intent"] == "delete"
+        assert result["item_name"] == "あれこれメモ"
+
     def test_fc_register_with_date(self):
         resp = _make_tool_response("register_stock", {
             "item_name": "確定申告", "expiry_date": "2026-03-15", "notify_days_before": None
