@@ -89,6 +89,8 @@ steps:
       - "--timeout=300"
       - "--service-account=simple-alert-line-bot@simple-alert-line-bot.iam.gserviceaccount.com"
       - "--allow-unauthenticated"
+      # モデル名は src/config.py の既定値で決める（環境変数の古い指定を残さない）
+      - "--remove-env-vars=OPENAI_MODEL"
       - "--update-secrets=BRAVE_SEARCH_API_KEY=BRAVE_SEARCH_API_KEY:1"
     waitFor: ["push"]
 

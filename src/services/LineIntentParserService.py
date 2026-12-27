@@ -15,6 +15,11 @@ from src.services.LineIntentRulebook import (
     WEB_LINK_ALIASES,
 )
 
+DEMONSTRATIVE_NAMES = frozenset({
+    "あれ", "これ", "それ", "どれ", "あの", "この", "その",
+    "あれら", "これら", "それら", "あいつ", "こいつ", "そいつ",
+})
+
 TOOLS = [
     {
         "type": "function",
@@ -373,6 +378,9 @@ class LineIntentParserService:
             "  - Relative: 今日/明日/明後日/昨日\n"
             "  - M/D or M月D日 format: use the most recent occurrence (past or future based on context)\n"
             "  - When M/D is in the past (e.g. 2/27 and today is 3/4), interpret as the same year unless context implies otherwise\n"
+            "When the user asks to be notified of something on a schedule (e.g. 毎週月曜の9時に〇〇を通知して), call register_habit_task with every given detail, even if the same name is already registered.\n"
+            "Call update_habit_frequency or update_habit_notify_time only when the user explicitly asks to change an existing one (e.g. 〇〇を毎日に変更, 〇〇の通知を8時にして).\n"
+            "If the target is not named, or is only a demonstrative such as あれ/これ/それ, do NOT call any tool and do NOT guess it from the registered items.\n"
             "If the intent is unclear or unsafe, do NOT call any tool."
         )
         if existing_items:
@@ -390,7 +398,8 @@ class LineIntentParserService:
             ],
             "tools": TOOLS,
             "tool_choice": "auto",
-            "temperature": 0,
+            # gpt-6-luna は Chat Completions で関数呼び出しを使う場合 "none" が必須
+            "reasoning_effort": "none",
         }
         req = urllib.request.Request(
             "https://api.openai.com/v1/chat/completions",
@@ -441,6 +450,10 @@ class LineIntentParserService:
                 item_name = None
         else:
             item_name = None
+
+        # 「あれ消しといて」など、対象が指示語だけの操作は実行しない
+        if item_name in DEMONSTRATIVE_NAMES:
+            return self._none_result()
 
         def _check_date(v: Any) -> Optional[str]:
             if isinstance(v, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", v.strip()):
